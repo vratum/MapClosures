@@ -24,6 +24,9 @@ cmake_minimum_required(VERSION 3.16...3.26)
 project(map_closures_cpp VERSION 2.2.0 LANGUAGES CXX)
 
 option(USE_SYSTEM_EIGEN3 "Use system pre-installed Eigen" ON)
+if(NOT USE_SYSTEM_EIGEN3)
+  message(FATAL_ERROR "This fork requires system Eigen3; source rewriting during the build is not supported")
+endif()
 option(USE_SYSTEM_OPENCV "Use system pre-installed OpenCV" ON)
 
 set(CMAKE_BUILD_TYPE Release)

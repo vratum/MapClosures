@@ -39,7 +39,7 @@ macro(find_external_dependency PACKAGE_NAME TARGET_NAME INCLUDED_CMAKE_PATH)
   endif()
 endmacro()
 
-find_external_dependency("Eigen3" "Eigen3::Eigen" "${CMAKE_CURRENT_LIST_DIR}/eigen/eigen.cmake")
+find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 find_external_dependency("OpenCV" "opencv_features2d"
                          "${CMAKE_CURRENT_LIST_DIR}/opencv/opencv.cmake")
 find_external_dependency("Sophus" "Sophus::Sophus" "${CMAKE_CURRENT_LIST_DIR}/sophus/sophus.cmake")
