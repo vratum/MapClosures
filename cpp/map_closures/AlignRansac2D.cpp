@@ -30,6 +30,8 @@
 #include <functional>
 #include <numeric>
 #include <random>
+#include <cstdint>
+#include <cstring>
 #include <utility>
 #include <vector>
 
@@ -89,12 +91,26 @@ std::pair<Eigen::Isometry2d, std::size_t> RansacAlignment2D(
     std::vector<int> optimal_inlier_indices;
     optimal_inlier_indices.reserve(max_inliers);
 
+    // Per-input reproducible sampling. No shared RNG state or OS entropy;
+    // scheduling/worker count cannot change hypotheses for identical matches.
+    std::uint64_t seed = 14695981039346656037ULL;
+    for (const auto &pair : keypoint_pairs) {
+        for (const double value : {pair.ref.x(), pair.ref.y(), pair.query.x(), pair.query.y()}) {
+            std::uint64_t bits;
+            static_assert(sizeof(bits) == sizeof(value));
+            std::memcpy(&bits, &value, sizeof(bits));
+            seed ^= bits;
+            seed *= 1099511628211ULL;
+        }
+    }
+    std::seed_seq sequence{static_cast<std::uint32_t>(seed), static_cast<std::uint32_t>(seed >> 32)};
+    std::mt19937 generator(sequence);
     int iter = 0;
     while (iter++ < kRansacTrials) {
         inlier_indices.clear();
 
         std::sample(keypoint_pairs.begin(), keypoint_pairs.end(), sample_keypoint_pairs.begin(),
-                    min_points, std::mt19937{std::random_device{}()});
+                    min_points, generator);
         const Eigen::Isometry2d T = KabschUmeyamaAlignment2D(sample_keypoint_pairs);
 
         int index = 0;
